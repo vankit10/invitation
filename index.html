@@ -197,6 +197,7 @@
   <button class="couple-close" id="couple-close" type="button" aria-label="Hide the cartoon">×</button>
   <button id="couple-voice" type="button">🔊 Hear Invitation</button>
 </div>
+<audio id="couple-audio" preload="none" src="couple-greeting.mp3"></audio>
 <p class="couple-caption" id="couple-caption" role="status" hidden></p>
 <script>
   const cover = document.getElementById("cover");
@@ -217,6 +218,8 @@
   const coupleCaption = document.getElementById("couple-caption");
   const greeting = "Namaste! Akash aur Apoorva ki wedding anniversary mein aap invited hain. Milte hain 1 December ko, shaam 7 baje, Canopy Cafe, Lucknow mein!";
   const spokenGreeting = "नमस्ते! आकाश और अपूर्वा की वेडिंग एनिवर्सरी में आप आमंत्रित हैं। मिलते हैं एक दिसंबर को शाम सात बजे, कैनोपी कैफ़े, लखनऊ में।";
+  const coupleAudio = document.getElementById("couple-audio");
+  const audioCaption = "Namaste! You’re invited to celebrate Akash and Apoorva’s wedding anniversary. See you on December 1 at 7 PM, at Canopy Cafe, Lucknow.";
   let activeGreeting = null;
   let captionTimeout = 0;
 
@@ -225,6 +228,8 @@
       activeGreeting = null;
       window.speechSynthesis.cancel();
     }
+    coupleAudio.pause();
+    coupleAudio.currentTime = 0;
     clearTimeout(captionTimeout);
     coupleLayer.classList.remove("speaking");
     coupleCaption.hidden = true;
@@ -247,6 +252,16 @@
     coupleLayer.classList.add("docked");
   }
 
+  function playRecordedGreeting() {
+    coupleCaption.textContent = audioCaption;
+    coupleAudio.play().catch(() => {
+      if (!coupleCaption.hidden) coupleCaption.textContent = "Audio unavailable. " + greeting;
+    });
+  }
+
+  coupleAudio.addEventListener("playing", () => coupleLayer.classList.add("speaking"));
+  coupleAudio.addEventListener("ended", finishGreeting);
+
   function playGreeting() {
     if (activeGreeting || !coupleCaption.hidden) {
       finishGreeting();
@@ -257,7 +272,8 @@
     coupleCaption.hidden = false;
     coupleVoice.textContent = "Stop";
     if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
-      captionTimeout = setTimeout(finishGreeting, 10000);
+      captionTimeout = setTimeout(finishGreeting, 20000);
+      playRecordedGreeting();
       return;
     }
 
@@ -265,7 +281,12 @@
     message.lang = "hi-IN";
     message.rate = .9;
     const hindiVoice = speechSynthesis.getVoices().find(voice => /^hi(?:[-_]|$)/i.test(voice.lang));
-    if (hindiVoice) message.voice = hindiVoice;
+    if (!hindiVoice) {
+      captionTimeout = setTimeout(finishGreeting, 20000);
+      playRecordedGreeting();
+      return;
+    }
+    message.voice = hindiVoice;
     activeGreeting = message;
     message.onstart = () => {
       if (activeGreeting === message) coupleLayer.classList.add("speaking");
@@ -279,7 +300,7 @@
       if (activeGreeting !== message) return;
       activeGreeting = null;
       coupleLayer.classList.remove("speaking");
-      coupleCaption.textContent = "Voice unavailable on this device. " + greeting;
+      playRecordedGreeting();
     };
     captionTimeout = setTimeout(finishGreeting, 20000);
     speechSynthesis.speak(message);
