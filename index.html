@@ -115,38 +115,30 @@
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
   .couple-layer{
-    position:fixed;top:50%;left:50%;z-index:9;
-    transform:translate(-50%,-50%);width:min(44vw,205px);
-    display:grid;justify-items:center;gap:6px;pointer-events:none;
-    transition:top .45s ease,left .45s ease,transform .45s ease,width .45s ease;
+    --avatar-width:clamp(84px,24vw,132px);
+    position:fixed;z-index:9;right:max(12px,env(safe-area-inset-right));
+    bottom:max(12px,env(safe-area-inset-bottom));width:var(--avatar-width);
+    pointer-events:none;
   }
   .couple-layer img{
-    display:block;width:100%;max-height:34svh;object-fit:contain;
+    display:block;width:100%;max-height:24svh;object-fit:contain;object-position:bottom right;
     filter:drop-shadow(0 7px 12px #280f1f76);
-    animation:couple-enter .63s cubic-bezier(.2,.8,.2,1) both;
+    animation:couple-enter .48s ease-out both;
   }
-  .couple-layer button{
-    pointer-events:auto;border:1px solid #d6af77;background:#572b3c;color:#fff3dd;
-    min-height:44px;border-radius:100px;padding:6px 13px;font:700 12px var(--sans);
-    box-shadow:0 4px 16px #280f1f50;white-space:nowrap;
+  .couple-close{
+    pointer-events:auto;position:absolute;top:-10px;right:-5px;width:44px;height:44px;
+    border:1px solid #d6af77;border-radius:50%;background:#572b3c;color:#fff3dd;
+    font:600 21px var(--sans);
   }
-  .couple-layer .couple-close{
-    position:absolute;top:-12px;right:-15px;width:44px;padding:0;font:600 21px var(--sans);
-  }
-  .couple-layer.docked{
-    top:calc(100% - max(14px,env(safe-area-inset-bottom)));left:calc(100% - 15px);
-    transform:translate(-100%,-100%);width:min(29vw,120px);
-  }
-  .couple-layer.docked img{max-height:21svh}
-  .couple-layer.docked .couple-close{right:-7px}
+  main:has(.invite:not([hidden])){padding-bottom:calc(132px + env(safe-area-inset-bottom))}
   .couple-caption{
-    position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));
-    z-index:10;transform:translateX(-50%);pointer-events:none;
-    width:min(calc(100% - 28px),440px);margin:0;padding:9px 13px;border-radius:11px;
-    text-align:center;color:#fff5e0;background:#321424f0;font-size:13px;line-height:1.45;
+    position:fixed;left:12px;bottom:max(12px,env(safe-area-inset-bottom));
+    z-index:10;pointer-events:none;width:min(calc(100% - clamp(84px,24vw,132px) - 36px),390px);
+    margin:0;padding:8px 11px;border-radius:10px;color:#fff5e0;background:#321424f0;
+    font-size:13px;line-height:1.45;
   }
   .couple-layer.speaking img{animation:couple-speak .75s ease-in-out infinite alternate}
-  @keyframes couple-enter{from{opacity:0;transform:translateY(48px) scale(.78)}to{opacity:1;transform:none}}
+  @keyframes couple-enter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
   @keyframes couple-speak{from{transform:translateY(0) rotate(-1deg)}to{transform:translateY(-4px) rotate(1deg)}}
 </style>
 </head>
@@ -195,10 +187,9 @@
 <div class="couple-layer" id="couple-layer" hidden>
   <img src="couple-avatar.webp" alt="Cartoon of Akash and Apoorva" width="566" height="620" decoding="async">
   <button class="couple-close" id="couple-close" type="button" aria-label="Hide the cartoon">×</button>
-  <button id="couple-voice" type="button">🔊 Hear Invitation</button>
 </div>
-<audio id="couple-audio" preload="none" src="couple-greeting.mp3"></audio>
-<p class="couple-caption" id="couple-caption" role="status" hidden></p>
+<audio id="couple-audio" preload="auto" src="couple-greeting-hi.mp3"></audio>
+<p class="couple-caption" id="couple-caption" lang="hi" hidden>नमस्ते! आकाश और अपूर्वा की शादी की सालगिरह में आप सादर आमंत्रित हैं। एक दिसंबर को, शाम सात बजे, कैनोपी कैफ़े, लखनऊ में आपसे मिलेंगे।</p>
 <script>
   const cover = document.getElementById("cover");
   const envelope = document.getElementById("envelope");
@@ -213,108 +204,33 @@
 
 
   const coupleLayer = document.getElementById("couple-layer");
-  const coupleVoice = document.getElementById("couple-voice");
   const coupleClose = document.getElementById("couple-close");
   const coupleCaption = document.getElementById("couple-caption");
-  const greeting = "Namaste! Akash aur Apoorva ki wedding anniversary mein aap invited hain. Milte hain 1 December ko, shaam 7 baje, Canopy Cafe, Lucknow mein!";
-  const spokenGreeting = "नमस्ते! आकाश और अपूर्वा की वेडिंग एनिवर्सरी में आप आमंत्रित हैं। मिलते हैं एक दिसंबर को शाम सात बजे, कैनोपी कैफ़े, लखनऊ में।";
   const coupleAudio = document.getElementById("couple-audio");
-  const audioCaption = "Namaste! You’re invited to celebrate Akash and Apoorva’s wedding anniversary. See you on December 1 at 7 PM, at Canopy Cafe, Lucknow.";
-  let activeGreeting = null;
-  let captionTimeout = 0;
 
-  function resetGreeting() {
-    if (activeGreeting) {
-      activeGreeting = null;
-      window.speechSynthesis.cancel();
-    }
-    coupleAudio.pause();
-    coupleAudio.currentTime = 0;
-    clearTimeout(captionTimeout);
+  function finishGreeting() {
     coupleLayer.classList.remove("speaking");
     coupleCaption.hidden = true;
-    coupleVoice.textContent = "🔊 Hear Invitation";
   }
 
   function hideCouple() {
-    resetGreeting();
+    coupleAudio.pause();
+    coupleAudio.currentTime = 0;
+    finishGreeting();
     coupleLayer.hidden = true;
-    coupleLayer.classList.remove("docked");
   }
 
-  function showCouple() {
-    coupleLayer.classList.remove("docked");
-    coupleLayer.hidden = false;
-  }
-
-  function finishGreeting() {
-    resetGreeting();
-    coupleLayer.classList.add("docked");
-  }
-
-  function playRecordedGreeting() {
-    coupleCaption.textContent = audioCaption;
-    coupleAudio.play().catch(() => {
-      if (!coupleCaption.hidden) coupleCaption.textContent = "Audio unavailable. " + greeting;
-    });
-  }
-
-  coupleAudio.addEventListener("playing", () => coupleLayer.classList.add("speaking"));
+  coupleAudio.addEventListener("playing", () => {
+    coupleLayer.classList.add("speaking");
+    if (!coupleLayer.hidden) coupleCaption.hidden = false;
+  });
   coupleAudio.addEventListener("ended", finishGreeting);
-
-  function playGreeting() {
-    if (activeGreeting || !coupleCaption.hidden) {
-      finishGreeting();
-      return;
-    }
-
-    coupleCaption.textContent = greeting;
-    coupleCaption.hidden = false;
-    coupleVoice.textContent = "Stop";
-    if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
-      captionTimeout = setTimeout(finishGreeting, 20000);
-      playRecordedGreeting();
-      return;
-    }
-
-    const message = new SpeechSynthesisUtterance(spokenGreeting);
-    message.lang = "hi-IN";
-    message.rate = .9;
-    const hindiVoice = speechSynthesis.getVoices().find(voice => /^hi(?:[-_]|$)/i.test(voice.lang));
-    if (!hindiVoice) {
-      captionTimeout = setTimeout(finishGreeting, 20000);
-      playRecordedGreeting();
-      return;
-    }
-    message.voice = hindiVoice;
-    activeGreeting = message;
-    message.onstart = () => {
-      if (activeGreeting === message) coupleLayer.classList.add("speaking");
-    };
-    message.onend = () => {
-      if (activeGreeting !== message) return;
-      activeGreeting = null;
-      finishGreeting();
-    };
-    message.onerror = () => {
-      if (activeGreeting !== message) return;
-      activeGreeting = null;
-      coupleLayer.classList.remove("speaking");
-      playRecordedGreeting();
-    };
-    captionTimeout = setTimeout(finishGreeting, 20000);
-    speechSynthesis.speak(message);
-  }
-
-  coupleVoice.addEventListener("click", playGreeting);
+  coupleAudio.addEventListener("error", finishGreeting);
   coupleClose.addEventListener("click", () => {
     hideCouple();
     inviteTitle.focus({preventScroll:true});
   });
-  window.addEventListener("scroll", () => {
-    if (!coupleLayer.hidden && window.scrollY > 24) coupleLayer.classList.add("docked");
-  }, {passive:true});
-  window.addEventListener("pagehide", resetGreeting);
+  window.addEventListener("pagehide", hideCouple);
 
   function scatterPetals() {
     for (let index = 0; index < 20; index++) {
@@ -336,13 +252,16 @@
     invite.hidden = false;
     inviteTitle.focus({preventScroll:true});
     window.scrollTo(0, 0);
-    showCouple();
+    coupleLayer.hidden = false;
+    coupleCaption.hidden = coupleAudio.paused;
     if (!reducedMotion.matches) scatterPetals();
   }
 
   function openInvitation() {
     if (envelope.classList.contains("opening")) return;
     envelope.classList.add("opening");
+    // Start media inside the tap so mobile browsers can allow playback.
+    coupleAudio.play().catch(finishGreeting);
     if (reducedMotion.matches) revealInvitation();
     else setTimeout(revealInvitation, 1190);
   }
