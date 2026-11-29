@@ -208,22 +208,80 @@
   const coupleCaption = document.getElementById("couple-caption");
   const coupleAudio = document.getElementById("couple-audio");
 
+  const fallbackCaption = coupleCaption.textContent;
+  const spokenGreeting = "नमस्ते! आकाश और अपूर्वा की वेडिंग एनिवर्सरी में आप आमंत्रित हैं। मिलते हैं एक दिसंबर को शाम सात बजे, कैनोपी कैफ़े, लखनऊ में।";
+  const deviceSpeech = window.speechSynthesis;
+  let deviceGreeting = null;
+  let voiceStartTimer;
+  // Ask for the voice list early so it is usually ready at the opening tap.
+  deviceSpeech?.getVoices();
+
+  function startSpeaking() {
+    coupleLayer.classList.add("speaking");
+    if (!coupleLayer.hidden) coupleCaption.hidden = false;
+  }
+
+  function playHindiFile() {
+    coupleCaption.textContent = fallbackCaption;
+    coupleAudio.play().catch(finishGreeting);
+  }
+
+  function playGreeting() {
+    const hindiVoice = deviceSpeech?.getVoices().find(voice => /^hi(?:[-_]|$)/i.test(voice.lang));
+    if (!hindiVoice || !("SpeechSynthesisUtterance" in window)) {
+      playHindiFile();
+      return;
+    }
+
+    const greeting = new SpeechSynthesisUtterance(spokenGreeting);
+    greeting.lang = "hi-IN";
+    greeting.voice = hindiVoice;
+    greeting.rate = .9;
+    deviceGreeting = greeting;
+    coupleCaption.textContent = spokenGreeting;
+
+    function useHindiFile() {
+      if (deviceGreeting !== greeting) return;
+      deviceGreeting = null;
+      clearTimeout(voiceStartTimer);
+      deviceSpeech.cancel();
+      playHindiFile();
+    }
+
+    greeting.onstart = () => {
+      if (deviceGreeting !== greeting) return;
+      clearTimeout(voiceStartTimer);
+      startSpeaking();
+    };
+    greeting.onend = () => {
+      if (deviceGreeting !== greeting) return;
+      deviceGreeting = null;
+      clearTimeout(voiceStartTimer);
+      finishGreeting();
+    };
+    greeting.onerror = useHindiFile;
+    voiceStartTimer = setTimeout(useHindiFile, 3500);
+    deviceSpeech.speak(greeting);
+  }
+
   function finishGreeting() {
     coupleLayer.classList.remove("speaking");
     coupleCaption.hidden = true;
   }
 
   function hideCouple() {
+    clearTimeout(voiceStartTimer);
+    if (deviceGreeting) {
+      deviceGreeting = null;
+      deviceSpeech.cancel();
+    }
     coupleAudio.pause();
     coupleAudio.currentTime = 0;
     finishGreeting();
     coupleLayer.hidden = true;
   }
 
-  coupleAudio.addEventListener("playing", () => {
-    coupleLayer.classList.add("speaking");
-    if (!coupleLayer.hidden) coupleCaption.hidden = false;
-  });
+  coupleAudio.addEventListener("playing", startSpeaking);
   coupleAudio.addEventListener("ended", finishGreeting);
   coupleAudio.addEventListener("error", finishGreeting);
   coupleClose.addEventListener("click", () => {
@@ -253,15 +311,15 @@
     inviteTitle.focus({preventScroll:true});
     window.scrollTo(0, 0);
     coupleLayer.hidden = false;
-    coupleCaption.hidden = coupleAudio.paused;
+    coupleCaption.hidden = !coupleLayer.classList.contains("speaking");
     if (!reducedMotion.matches) scatterPetals();
   }
 
   function openInvitation() {
     if (envelope.classList.contains("opening")) return;
     envelope.classList.add("opening");
-    // Start media inside the tap so mobile browsers can allow playback.
-    coupleAudio.play().catch(finishGreeting);
+    // Start the greeting inside the opening tap.
+    playGreeting();
     if (reducedMotion.matches) revealInvitation();
     else setTimeout(revealInvitation, 1190);
   }
