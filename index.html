@@ -89,7 +89,9 @@
   .primary{color:#fff5dd;background:#683142}
   .secondary{color:#683142;background:transparent}
   .action:hover{filter:brightness(1.12)}
-  details{margin:13px auto 0}
+  .calendar-fallback{margin:9px 0 0;font-size:12px}
+  .calendar-fallback a{display:inline-block;color:#683142;padding:7px 10px;text-underline-offset:3px}
+  details{margin:9px auto 0}
   summary{width:fit-content;margin:auto;padding:12px 5px;font-size:13px;font-weight:700;color:#683142}
   details img{display:block;background:white;width:158px;height:158px;padding:4px;margin:1px auto 6px;border-radius:6px;image-rendering:pixelated}
   .replay{background:transparent;border:0;color:#683142;min-height:44px;padding:10px;font:700 13px var(--sans);text-decoration:underline;text-underline-offset:4px}
@@ -132,8 +134,9 @@
     </div>
     <div class="actions">
       <a class="action primary" href="https://maps.app.goo.gl/HKQDyTET8JSaAFm27?g_st=ac" target="_blank" rel="noopener">Get Directions</a>
-      <a class="action secondary" id="calendar" download="akash-apoorva-anniversary.ics">Add to Calendar</a>
+      <a class="action secondary" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Akash%20%26%20Apoorva%20Wedding%20Anniversary&amp;dates=20261201T133000Z%2F20261201T143000Z&amp;ctz=Asia%2FKolkata&amp;location=Canopy%20Cafe%2C%20Lucknow&amp;details=Celebration%20starts%20at%207%3A00%20PM%20IST.%20End%20time%20is%20a%20calendar%20placeholder.%0A%0ADirections%3A%20https%3A%2F%2Fmaps.app.goo.gl%2FHKQDyTET8JSaAFm27%3Fg_st%3Dac" target="_blank" rel="noopener">Add to Google Calendar</a>
     </div>
+    <p class="calendar-fallback"><a id="calendar" download="akash-apoorva-anniversary.ics">Use another calendar (.ics)</a></p>
     <details id="venue-qr">
       <summary>Show venue QR code</summary>
       <img alt="Scan this QR code for the venue on Google Maps" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAZoAAAGaAQAAAAAefbjOAAADHElEQVR4nO2bTY6cMBBGXwWkWRopB+ijmBvkSNEcKTeAo8wBIpllS6AvC9vAzGQTdQKd7mKB6IKnLotSuf4w8cfH+OXPGXDIIYcccsghhx4TsnK0WWj9ZJZP1i0GU32gP0U9h46HoiQpreIwAzSSUiPraSRJeg8dp55Dx0HFKzB1EH+AQTOLqUNwNQDEVG4crp5D50MxAQQJppa93/jb/+TQ/wRNZtYHyaz7x//k0J1BddcIAiYAFhM0M2P3s9X4LeUH9pWsO1+TQ7dA7CNGGhHT7071gShJw52vyaFboOwjdg5g7LCSa4SrMXaY3nuIu1+TQ7dDpfZgLRoAmFoYO3Jkud09ST2HToDCjKS55BrjZWYzC4BqKiep59BhUI4jNAQJaKSBJm8RH2UxrQ/f+ZocugWqLzlfzdQQohajys9qG24RDw8Vi1AqMUOxjQREzbW8rWoWnms8DRQkxktxBdaHGb3ai/RqLYz2Iiktdpp6Dh0G5fwhNy3imwGUF29RYIRUZHFYk9A7X5NDt0B118g7RO14DoCUGmkIMxpqeOlxxONDa82ydL53geawyobaHPc44vGhNfucS7oZU6OcYcQEJedMtR7hFvHw0Jp9Fn+w2UGxjewZ5vzTd43Hh9bIcjERZgRzKyZ2EzN5nmbsmuPVc+gsKEqyfmrJtetcl9omZvKecvXs85mgJXc8raeRmbWYXSSzy9X0ai8ivr3I+rPUc+hoaGrRMJnptVusxhaLbW0OxsvVSrvrP1mTQ7dCuWYZZqyfWux7Auuz87ha2U5OVM+hQ6B2u7T4ZrkqKSidLsGCQZtLmIer59Dh0FqzLAdxN2QHpTIheTf8WaA1+wSgmTV2P1sxdUBI9cb0dd5Dd74mh26B2DxDrlDlvkYopex8rH7DfcTjQ9UiEuznrsMHK4E6eOcW8XxQk2ch8mhETjOCRHxrsf589Rz6t9AnHwGwNTI2v+Hd8CeBPn7TJQAbDcS0mMbL1TRetAafx6rn0OHQp2+6sixtA5ifZe4jHhn6+E1XuQqrJPdD38vufE0OOeSQQw455NAx0C+Mq0s22s7MqQAAAABJRU5ErkJggg==" width="158" height="158">
